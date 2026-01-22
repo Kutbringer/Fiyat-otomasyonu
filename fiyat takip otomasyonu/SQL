@@ -1,0 +1,25 @@
+-- Tablo 1: Jeneratör İlanlarının Künyesi
+CREATE TABLE IF NOT EXISTS generators (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source_site TEXT NOT NULL,      -- Örn: 'sahibinden', 'makinecim'
+    external_id TEXT UNIQUE,        -- Sitenin kendi ilan ID'si (Tekrarı önlemek için)
+    title TEXT,                     -- İlan Başlığı
+    url TEXT,                       -- İlan Linki
+    kva_raw TEXT,                   -- Ham kVA verisi (Örn: "100 kva", "100kva")
+    kva_normalized REAL,            -- İşlenmiş kVA verisi (Örn: 100.0) -> Analiz için bu şart
+    brand TEXT,                     -- Marka (Tespit edilebilirse)
+    location TEXT,                  -- İl/İlçe
+    listing_type TEXT,              -- 'Satılık' veya 'Kiralık'
+    first_seen_date DATE DEFAULT (date('now'))
+);
+
+-- Tablo 2: Fiyat Geçmişi (Zaman Serisi Analizi İçin)
+CREATE TABLE IF NOT EXISTS price_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    generator_id INTEGER,           -- generators tablosuna referans
+    price_raw TEXT,                 -- Ham fiyat yazısı (Örn: "5.000 TL")
+    price_value REAL,               -- Sayısal fiyat (Analiz için)
+    currency TEXT,                  -- Para birimi (TL, USD, EUR)
+    check_date DATE DEFAULT (date('now')),
+    FOREIGN KEY(generator_id) REFERENCES generators(id)
+);
